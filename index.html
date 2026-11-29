@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Botanic Radio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main>
+        <header>
+            <span>SMITH COLLEGE / BOTANIC GARDEN</span>
+            <span>● YESTERDAY'S RECORDINGS</span>
+        </header>
+
+        <section class="hero">
+            <h1>Botanic Radio</h1>
+        </section>
+
+        <div class="console">
+            <section class="tuning">
+                <h2>01 / Choose a time</h2>
+
+                <div class="periods">
+                    <button data-period="morning" aria-pressed="true">
+                        Morning
+                        <small>06:00 – 12:00</small>
+                    </button>
+
+                    <button data-period="afternoon" aria-pressed="false">
+                        Afternoon
+                        <small>12:00 – 18:00</small>
+                    </button>
+
+                    <button data-period="evening" aria-pressed="false">
+                        Evening
+                        <small>18:00 – 00:00</small>
+                    </button>
+                </div>
+
+                <h2>02 / Tune into a channel</h2>
+
+                <div class="channels">
+                    <button data-sensor="light" aria-pressed="true">
+                        <b>01</b>
+                        <span>
+                            Photoresistor
+                            <small>Light &amp; shadow</small>
+                        </span>
+                        <i>↗</i>
+                    </button>
+
+                    <button data-sensor="moisture" aria-pressed="false">
+                        <b>02</b>
+                        <span>
+                            Soil Moisture
+                            <small>Water around the roots</small>
+                        </span>
+                        <i>↗</i>
+                    </button>
+
+                    <button data-sensor="vibration" aria-pressed="false">
+                        <b>03</b>
+                        <span>
+                            Gas / Vibration
+                            <small>Environmental activity</small>
+                        </span>
+                        <i>↗</i>
+                    </button>
+                </div>
+            </section>
+
+            <section class="player">
+                <div class="eyebrow">
+                    SELECTED BROADCAST
+                    <span id="mode">DEMO</span>
+                </div>
+
+                <div class="art">
+                    <div class="disc">
+                        <div class="label">
+                            BR
+                            <br>
+                            <small>BOTANIC RADIO</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="track">
+                    <h2 id="track">Photoresistor</h2>
+                    <p id="period">Yesterday / Morning</p>
+                </div>
+
+                <div class="wave" aria-hidden="true"></div>
+
+                <p id="status" role="status">
+                    Demo selection · Add audio files to listen.
+                </p>
+
+                <div class="controls">
+                    <button id="play" aria-label="Play">▶</button>
+
+                    <label>
+                        Volume
+                        <input
+                            id="volume"
+                            type="range"
+                            min="0"
+                            max="1"
+                            step="0.01"
+                            value="0.7"
+                        >
+                    </label>
+                </div>
+
+                <audio id="audio" loop preload="none"></audio>
+            </section>
+        </div>
+
+        <footer>
+            PUT ON YOUR HEADPHONES. TAKE A MOMENT TO LISTEN.
+            <span>ARCHIVE / 01</span>
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
