@@ -13,7 +13,7 @@
 |---|---|---|
 | 01 | Photoresistor | Light intensity |
 | 02 | Soil Moisture | Soil moisture conditions |
-| 03 | Gas / Vibration | Environmental activity |
+| 03 | Gas | Environmental activity |
 
 ## Time Periods
 
@@ -30,8 +30,8 @@ Each sensor has three groups representing different environmental conditions. Ea
 
 | Sensor | Group 1 | Group 2 | Group 3 |
 |---|---|---|---|
-| Light | light_1.mp3 | light_2.mp3 | light_3.mp3 |
-| Soil Moisture | moisture_1.mp3 | moisture_2.mp3 | moisture_3.mp3 |
-| Gas / Vibration | vibration_1.mp3 | vibration_2.mp3 | vibration_3.mp3 |
+| Light | light_lvl1.mp3 | light_lvl2.mp3 | light_lvl3.mp3 |
+| Soil Moisture | moisture_lvl1.mp3 | moisture_lvl2.mp3 | moisture_lvl3.mp3 |
+| Gas | gas_1.mp3 | gas_2.mp3 | gas_3.mp3 |
 
 Both MP3 and WAV formats are supported.
