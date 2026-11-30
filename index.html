@@ -62,11 +62,11 @@
                         <i>↗</i>
                     </button>
 
-                    <button data-sensor="vibration" aria-pressed="false">
+                    <button data-sensor="gas" aria-pressed="false">
                         <b>03</b>
                         <span>
-                            Gas / Vibration
-                            <small>Environmental activity</small>
+                            Gas
+                            <small>Gas sensor readings</small>
                         </span>
                         <i>↗</i>
                     </button>
@@ -94,12 +94,36 @@
                     <p id="period">Yesterday / Morning</p>
                 </div>
 
-                <div class="wave" aria-hidden="true"></div>
+                <div class="progress">
+                    <input
+                        id="progress"
+                        type="range"
+                        min="0"
+                        max="0"
+                        step="0.1"
+                        value="0"
+                        aria-label="Playback progress"
+                        disabled
+                    >
+
+                    <div class="progress-time">
+                        <span id="current-time">0:00</span>
+                        <span id="duration">0:00</span>
+                    </div>
+                </div>
 
                 <p id="status" role="status">
                     Demo selection · Add audio files to listen.
                 </p>
 
+                <div class="plant-status">
+                    <h3>Plant Status</h3>
+                    <p id="plant-description" aria-live="polite">
+                        Press play to discover the plant's condition.
+                    </p>
+                    <p id="recorded-time"></p>
+                </div>
+                
                 <div class="controls">
                     <button id="play" aria-label="Play">▶</button>
 
