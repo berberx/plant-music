@@ -1,29 +1,40 @@
 
-// Replace this demo data with the historical-data API later.
 const demoData = {
     morning: {
-        light: 1,
-        moisture: 2,
-        vibration: 1
+        light: [
+            1, 1, 1, 1, 2, 2, 2, 2,
+            2, 2, 3, 3, 3, 3, 3, 3,
+            3, 3, 2, 3, 3, 3, 3, 3
+        ],
+        moisture: [
+            3, 3, 3, 2, 2, 2, 2, 2,
+            2, 2, 1, 1, 1, 1, 2, 2,
+            2, 2, 1, 1, 1, 1, 1, 1
+        ],
+        gas: [
+            1, 1, 2, 2, 3, 2, 1, 2,
+            2, 3, 2, 1, 1, 2, 3, 3,
+            2, 2, 1, 1, 2, 2, 3, 2
+        ]
     },
 
     afternoon: {
-        light: 3,
-        moisture: 1,
-        vibration: 2
+        light: Array(24).fill(3),
+        moisture: Array(24).fill(1),
+        gas: Array(24).fill(2)
     },
 
     evening: {
-        light: 2,
-        moisture: 3,
-        vibration: 3
+        light: Array(24).fill(1),
+        moisture: Array(24).fill(2),
+        gas: Array(24).fill(1)
     }
 };
 
 const sensorNames = {
     light: "Photoresistor",
     moisture: "Soil Moisture",
-    vibration: "Gas / Vibration"
+    gas: "Gas"
 };
 
 
@@ -67,6 +78,11 @@ function updateSelection() {
     periodText.textContent = "Yesterday / " + periodName;
 
     statusText.textContent = "Press play to listen.";
+    
+    plantDescription.textContent =
+        "Press play to discover the plant's condition.";
+
+    recordedTime.textContent = "";
 
     updatePlayer();
 }
@@ -124,10 +140,9 @@ async function togglePlayback() {
     }
 
     const currentVersion = ++playbackVersion;
-    const group = getGroup();
 
     const audioPath =
-        `audio/${selectedSensor}_${group}`;
+        `audio/${selectedSensor}_${selectedPeriod}`;
 
     // Resume the current track if it is already loaded.
     if (audioPlayer.getAttribute("src")) {
@@ -259,6 +274,115 @@ function createSoundWave() {
     }
 }
 
+
+const seekAudio = document.getElementById("audio");
+const progressBar = document.getElementById("progress");
+const currentTimeLabel = document.getElementById("current-time");
+const durationLabel = document.getElementById("duration");
+
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds)) return "0:00";
+
+    const minutes = Math.floor(seconds / 60);
+    const remaining = Math.floor(seconds % 60);
+
+    return `${minutes}:${String(remaining).padStart(2, "0")}`;
+}
+
+// Load audio duration
+seekAudio.addEventListener("loadedmetadata", () => {
+    if (!Number.isFinite(seekAudio.duration)) return;
+
+    progressBar.max = seekAudio.duration;
+    progressBar.disabled = false;
+    durationLabel.textContent = formatTime(seekAudio.duration);
+});
+
+// Update playback progress
+seekAudio.addEventListener("timeupdate", () => {
+    progressBar.value = seekAudio.currentTime;
+    currentTimeLabel.textContent = formatTime(seekAudio.currentTime);
+});
+
+// Seek to the selected position
+progressBar.addEventListener("input", () => {
+    seekAudio.currentTime = Number(progressBar.value);
+    currentTimeLabel.textContent = formatTime(seekAudio.currentTime);
+});
+
+// Reset when switching audio
+seekAudio.addEventListener("emptied", () => {
+    progressBar.value = 0;
+    progressBar.max = 0;
+    progressBar.disabled = true;
+    currentTimeLabel.textContent = "0:00";
+    durationLabel.textContent = "0:00";
+});
+
+const plantDescriptions = {
+    light: {
+        1: "The plant was in a very dark environment.",
+        2: "The plant was receiving moderate light.",
+        3: "The plant was receiving bright light."
+    },
+
+    moisture: {
+        1: "The soil around the plant was very dry.",
+        2: "The soil around the plant was moderately moist.",
+        3: "The soil around the plant was very moist."
+    },
+
+    gas: {
+        1: "The gas sensor recorded a low reading.",
+        2: "The gas sensor recorded a moderate reading.",
+        3: "The gas sensor recorded a high reading."
+    }
+};
+
+const periodStart = {
+    morning: 6,
+    afternoon: 12,
+    evening: 18
+};
+
+const plantDescription =
+    document.querySelector("#plant-description");
+
+const recordedTime =
+    document.querySelector("#recorded-time");
+
+function updatePlantStatus() {
+
+    const segment = Math.min(
+        23,
+        Math.floor(audioPlayer.currentTime / 30)
+    );
+
+    const level =
+        demoData[selectedPeriod][selectedSensor][segment];
+
+    const description =
+        plantDescriptions[selectedSensor][level];
+
+    plantDescription.textContent = description;
+
+    const totalMinutes =
+        periodStart[selectedPeriod] * 60 + segment * 15;
+
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    const time =
+        `${String(hours).padStart(2, "0")}:` +
+        `${String(minutes).padStart(2, "0")}`;
+
+    recordedTime.textContent =
+        `Recorded yesterday at ${time}`;
+}
+
+audioPlayer.addEventListener("playing", updatePlantStatus);
+audioPlayer.addEventListener("timeupdate", updatePlantStatus);
+audioPlayer.addEventListener("seeked", updatePlantStatus);
 
 
 createSoundWave();
