@@ -9,24 +9,22 @@ def start_csv():
 	""" numeric (0-255) data amd binary (0,1) data are stored in different csv
 		to avoid redundant N/A values 
 	"""
-    
-    with open("raw_data_binary.csv", "a", newline = "") as file:
-        writer = csv.writer(file)
-        writer.writerow(["timestamp", "vibration"])
+	with open("raw_data_binary.csv", "a", newline = "") as file:
+		writer = csv.writer(file)
+		writer.writer.writerow(["timestamp", "gas"])
         
 def collect_data():
-	vibration_sensor = InputDevice(17)
+	""" Collect binary gas value (0 or 1)
+	"""
+	gas_sensor = InputDevice(17)
     
-    while True: # Loop invariant is incorrect but haven't thought of the correct way yet
-		moisture_value = ADC.read(2)
-		light_value = ADC.read(0)
-		
+	while True:
 		timestamp = datetime.now().isoformat(timespec = "seconds")
-		
-		with open("moisture_data.csv", "a", newline = "") as file:
+
+		with open("raw_data_binary.csv", "a", newline = "") as file:
 			writer = csv.writer(file)
-			writer.writerow([timestamp, vibration_sensor.value])
-			
+			writer.writer.writerow([timestamp, gas_sensor.value])
+
 		time.sleep(1)
 
 def main():

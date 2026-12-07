@@ -14,13 +14,14 @@ def start_csv():
 		to avoid redundant N/A values 
 	"""
 	with open("raw_data_numeric.csv", "a", newline = "") as file:
-        writer = csv.writer(file)
-        writer.writerow(["timestamp", "moisture_level", "light_value"])
+		writer = csv.writer(file)
+		writer.writerow(["timestamp", "moisture_level", "light_value"])
     
 
 def collect_data():
-    
-    while True: # While true is probably a wrong condition, but haven't thought of what the correct loo condition is
+	""" 
+	"""
+	while True: # While true is probably a wrong condition, but haven't thought of what the correct loo condition is
 		moisture_value = ADC.read(2)
 		light_value = ADC.read(0)
 		
