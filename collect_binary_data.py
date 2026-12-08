@@ -1,5 +1,4 @@
 from gpiozero import DigitalInputDevice # For gas module
-from gpiozero import InputDevice # For vibration sensor
 import time
 import csv
 from datetime import datetime
@@ -16,7 +15,7 @@ def start_csv():
 def collect_data():
 	""" Collect binary gas value (0 or 1)
 	"""
-	gas_sensor = InputDevice(17)
+	gas_sensor = DigitalInputDevice(17)
     
 	while True:
 		timestamp = datetime.now().isoformat(timespec = "seconds")
