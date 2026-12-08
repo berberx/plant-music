@@ -6,6 +6,10 @@
 
 ## Features
 
+## CRON JOB SCRIPT
+`0 6,12,18 * * * /usr/bin/timeout 3h /usr/bin/python3 /path/to/test_collect.py`
+**Note:** we need to download `test_collect.py` to Raspberry Pi otherwise it won't work!!!
+If we want to collect data in 2 consecutive days, set CRON job as `0 6,12,18 9,10 12 * /usr/bin/timeout 3h /usr/bin/python3 /path/to/test_collect.py`, indicating it will collect data on 12/9,12/10 starting at 6am, 12pm, 6pm for 3 hours per interval.
 
 ## Sensor Channels
 
