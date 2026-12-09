@@ -1,389 +1,356 @@
 
-const demoData = {
-    morning: {
-        light: [
-            1, 1, 1, 1, 2, 2, 2, 2,
-            2, 2, 3, 3, 3, 3, 3, 3,
-            3, 3, 2, 3, 3, 3, 3, 3
-        ],
-        moisture: [
-            3, 3, 3, 2, 2, 2, 2, 2,
-            2, 2, 1, 1, 1, 1, 2, 2,
-            2, 2, 1, 1, 1, 1, 1, 1
-        ],
-        gas: [
-            1, 1, 2, 2, 3, 2, 1, 2,
-            2, 3, 2, 1, 1, 2, 3, 3,
-            2, 2, 1, 1, 2, 2, 3, 2
-        ]
-    },
+const $ = s => document.querySelector(s);
+const config = window.radioConfig;
 
-    afternoon: {
-        light: Array(24).fill(3),
-        moisture: Array(24).fill(1),
-        gas: Array(24).fill(2)
-    },
+const names = {
+    light: 'Photoresistor',
+    moisture: 'Soil Moisture',
+    gas: 'Gas'
+};
 
-    evening: {
-        light: Array(24).fill(1),
-        moisture: Array(24).fill(2),
-        gas: Array(24).fill(1)
+const sensors = Object.keys(names);
+
+const descriptions = {
+    light: [
+        'Very dark',
+        'Moderate light',
+        'Very bright'
+    ],
+    moisture: [
+        'Very dry soil',
+        'Moderately moist soil',
+        'Very moist soil'
+    ],
+    gas: [
+        'Low gas reading',
+        'Moderate gas reading',
+        'High gas reading'
+    ]
+};
+
+let view = 'overview';
+let period = 'morning';
+let sensor = 'light';
+let position = 0;
+let tracks = [];
+let playing = false;
+let version = 0;
+let dragging = false;
+let graphVersion = 0;
+
+const duration = 720;
+
+const active = () => view === 'overview' ? sensors : [sensor];
+
+const format = n =>
+    `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
+
+function clock(t) {
+    const m = ({
+        morning: 360,
+        afternoon: 720,
+        evening: 1080
+    }[period] + Math.floor(t / 30) * 15) % 1440;
+
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+function render() {
+    $('#seek').value = position;
+    $('#cursor').style.left = `${Math.min(position / 690, 1) * 100}%`;
+
+    $('#clock').textContent = clock(position);
+    $('#elapsed').textContent = `${format(position)} / 12:00`;
+
+    const i = Math.min(23, Math.floor(position / 30));
+
+    $('#plantStatus').textContent = active().map(s => {
+        const l = config.levels[period]?.[s]?.[i];
+
+        return `${names[s]}: ${descriptions[s][l - 1] || 'Data unavailable'}`;
+    }).join(' · ');
+
+    $('#play').textContent = playing ? 'Ⅱ' : '▶';
+    $('#play').setAttribute(
+        'aria-label',
+        playing ? 'Pause' : 'Play'
+    );
+}
+
+function pause() {
+    version++;
+    playing = false;
+
+    tracks.forEach(a => a.pause());
+
+    render();
+}
+
+function seek(t) {
+    position = Math.max(0, Math.min(duration, t));
+
+    tracks.forEach(a => {
+        if (a.readyState >= 1) {
+            a.currentTime = Math.min(
+                position,
+                a.duration || duration
+            );
+        }
+    });
+
+    render();
+}
+
+function volume() {
+    tracks.forEach(a => {
+        a.volume = Number($('#volume').value) / tracks.length;
+    });
+}
+
+function loadGraph() {
+    const key = `${view === 'overview' ? 'overview' : sensor}_${period}`;
+    const spec = config.graphs[key] || {};
+
+    const b = {
+        ...config.bounds,
+        ...spec
+    };
+
+    const id = ++graphVersion;
+
+    Object.assign($('#plot').style, {
+        left: `${b.left * 100}%`,
+        right: `${(1 - b.right) * 100}%`,
+        top: `${b.top * 100}%`,
+        bottom: `${(1 - b.bottom) * 100}%`
+    });
+
+    const img = $('#graphImage');
+
+    const candidates = spec.file
+        ? [spec.file]
+        : [
+            `graphs/${key}.png`,
+            `graphs/${key}.svg`
+        ];
+
+    function attempt(i) {
+        if (id !== graphVersion) {
+            return;
+        }
+
+        img.onload = () => {
+            if (id === graphVersion) {
+                $('#graphNote').textContent =
+                    i >= candidates.length
+                        ? 'Illustrative graph only — replace with recorded data.'
+                        : 'Drag or click the graph to seek.';
+            }
+        };
+
+        img.onerror = () => {
+            if (i < candidates.length) {
+                attempt(i + 1);
+            }
+        };
+
+        img.src = candidates[i] ||
+            `graphs/demo_${view === 'overview' ? 'overview' : sensor}.svg`;
     }
-};
 
-const sensorNames = {
-    light: "Photoresistor",
-    moisture: "Soil Moisture",
-    gas: "Gas"
-};
-
-
-
-let selectedPeriod = "morning";
-let selectedSensor = "light";
-let playbackVersion = 0;
-
-const audioPlayer = document.querySelector("#audio");
-const playButton = document.querySelector("#play");
-const volumeSlider = document.querySelector("#volume");
-const statusText = document.querySelector("#status");
-const trackText = document.querySelector("#track");
-const periodText = document.querySelector("#period");
-const player = document.querySelector(".player");
-
-
-
-function getGroup() {
-    return demoData[selectedPeriod][selectedSensor];
+    attempt(0);
 }
 
+function select(reset) {
+    pause();
 
+    tracks.forEach(a => {
+        a.removeAttribute('src');
+        a.load();
+    });
 
-function updateSelection() {
-    playbackVersion++;
+    if (reset) {
+        position = 0;
+    }
 
-    // Stop the previous audio.
-    audioPlayer.pause();
-    audioPlayer.removeAttribute("src");
-    audioPlayer.load();
+    tracks = active().map(s => {
+        const a = new Audio(`audio/${s}_${period}.mp3`);
 
-    // Update the displayed sensor name.
-    trackText.textContent = sensorNames[selectedSensor];
+        a.preload = 'metadata';
 
-    // Capitalize the selected time period.
-    const periodName =
-        selectedPeriod.charAt(0).toUpperCase() +
-        selectedPeriod.slice(1);
+        a.addEventListener('loadedmetadata', () => {
+            if (tracks.includes(a)) {
+                a.currentTime = Math.min(position, a.duration);
+            }
+        });
 
-    periodText.textContent = "Yesterday / " + periodName;
+        a.addEventListener('error', () => {
+            if (tracks.includes(a) && playing) {
+                pause();
+                $('#status').textContent = 'Audio unavailable.';
+            }
+        });
 
-    statusText.textContent = "Press play to listen.";
-    
-    plantDescription.textContent =
-        "Press play to discover the plant's condition.";
+        return a;
+    });
 
-    recordedTime.textContent = "";
+    volume();
 
-    updatePlayer();
+    $('#channels').hidden = view === 'overview';
+
+    $('#mode').textContent = view.toUpperCase();
+
+    $('#track').textContent =
+        view === 'overview'
+            ? 'Environmental Recordings'
+            : names[sensor];
+
+    $('#period').textContent =
+        `Yesterday / ${period[0].toUpperCase() + period.slice(1)}`;
+
+    $('#description').textContent =
+        view === 'overview'
+            ? 'Listen to all three environmental channels together.'
+            : 'Listen to one environmental channel.';
+
+    $('#status').textContent = 'Press play to listen.';
+
+    loadGraph();
+    render();
 }
 
-
-
-const periodButtons =
-    document.querySelectorAll("[data-period]");
-
-periodButtons.forEach(function(button) {
-
-    button.addEventListener("click", function() {
-
-        periodButtons.forEach(function(item) {
-            item.setAttribute("aria-pressed", "false");
-        });
-
-        button.setAttribute("aria-pressed", "true");
-
-        selectedPeriod = button.dataset.period;
-
-        updateSelection();
-    });
-});
-
-
-
-const sensorButtons =
-    document.querySelectorAll("[data-sensor]");
-
-sensorButtons.forEach(function(button) {
-
-    button.addEventListener("click", function() {
-
-        sensorButtons.forEach(function(item) {
-            item.setAttribute("aria-pressed", "false");
-        });
-
-        button.setAttribute("aria-pressed", "true");
-
-        selectedSensor = button.dataset.sensor;
-
-        updateSelection();
-    });
-});
-
-
-
-async function togglePlayback() {
-
-    // Pause if audio is currently playing.
-    if (!audioPlayer.paused) {
-        audioPlayer.pause();
+async function play() {
+    if (playing) {
+        pause();
         return;
     }
 
-    const currentVersion = ++playbackVersion;
-
-    const audioPath =
-        `audio/${selectedSensor}_${selectedPeriod}`;
-
-    // Resume the current track if it is already loaded.
-    if (audioPlayer.getAttribute("src")) {
-        try {
-            await audioPlayer.play();
-
-            if (currentVersion === playbackVersion) {
-                statusText.textContent = "Playing demo audio.";
-            }
-
-            return;
-
-        } catch (error) {
-            if (currentVersion !== playbackVersion) {
-                return;
-            }
-        }
+    if (position >= duration) {
+        seek(0);
     }
 
-    // Support both MP3 and WAV files.
-    const extensions = ["mp3", "wav"];
+    const id = ++version;
 
-    for (const extension of extensions) {
+    playing = true;
+    render();
 
-        if (currentVersion !== playbackVersion) {
+    try {
+        await Promise.all(tracks.map(a => a.play()));
+
+        if (id !== version) {
             return;
         }
 
-        audioPlayer.src = `${audioPath}.${extension}`;
+        $('#status').textContent = 'Playing recording.';
 
-        try {
-            await audioPlayer.play();
+    } catch (e) {
+        if (id === version) {
+            pause();
 
-            if (currentVersion === playbackVersion) {
-                statusText.textContent = "Playing demo audio.";
-            }
-
-            return;
-
-        } catch (error) {
-
-            if (currentVersion !== playbackVersion) {
-                return;
-            }
-
-            if (error.name === "NotAllowedError") {
-                statusText.textContent =
-                    "Playback blocked. Please press play again.";
-
-                return;
-            }
+            $('#status').textContent =
+                'Audio unavailable or playback blocked. Check the audio files and try again.';
         }
     }
-
-    statusText.textContent = "Audio file unavailable.";
 }
 
-playButton.addEventListener("click", togglePlayback);
+function bind(key, change) {
+    document.querySelectorAll(`[data-${key}]`).forEach(b => {
+        b.addEventListener('click', () => {
+            document.querySelectorAll(`[data-${key}]`).forEach(x => {
+                x.setAttribute('aria-pressed', String(x === b));
+            });
 
-
-
-function updatePlayer() {
-
-    const isPlaying =
-        !audioPlayer.paused && !audioPlayer.ended;
-
-    player.classList.toggle("playing", isPlaying);
-
-    if (isPlaying) {
-        playButton.textContent = "Ⅱ";
-        playButton.setAttribute("aria-label", "Pause");
-    } else {
-        playButton.textContent = "▶";
-        playButton.setAttribute("aria-label", "Play");
-    }
+            change(b.dataset[key]);
+        });
+    });
 }
 
-audioPlayer.addEventListener("play", updatePlayer);
-audioPlayer.addEventListener("pause", updatePlayer);
-audioPlayer.addEventListener("ended", updatePlayer);
-audioPlayer.addEventListener("error", updatePlayer);
-
-
-function updateVolume() {
-
-    const min = Number(volumeSlider.min || 0);
-    const max = Number(volumeSlider.max || 100);
-    const value = Number(volumeSlider.value);
-
-    // Convert the slider value to a number between 0 and 1.
-    const volume = (value - min) / (max - min);
-
-    audioPlayer.volume = Math.max(0, Math.min(1, volume));
-}
-
-// Set the initial volume to 70%.
-const volumeMin = Number(volumeSlider.min || 0);
-const volumeMax = Number(volumeSlider.max || 100);
-
-volumeSlider.value =
-    volumeMin + (volumeMax - volumeMin) * 0.7;
-
-updateVolume();
-
-volumeSlider.addEventListener("input", updateVolume);
-
-
-
-function createSoundWave() {
-
-    const wave = document.querySelector(".wave");
-
-    for (let i = 0; i < 35; i++) {
-
-        const bar = document.createElement("span");
-
-        const height = 8 + Math.round(
-            27 * Math.abs(
-                Math.sin(i * 1.7) * Math.cos(i * 0.27)
-            )
-        );
-
-        const delay = (i % 7) * -0.11;
-
-        bar.style.setProperty("--h", `${height}px`);
-        bar.style.setProperty("--d", `${delay}s`);
-
-        wave.appendChild(bar);
-    }
-}
-
-
-const seekAudio = document.getElementById("audio");
-const progressBar = document.getElementById("progress");
-const currentTimeLabel = document.getElementById("current-time");
-const durationLabel = document.getElementById("duration");
-
-function formatTime(seconds) {
-    if (!Number.isFinite(seconds)) return "0:00";
-
-    const minutes = Math.floor(seconds / 60);
-    const remaining = Math.floor(seconds % 60);
-
-    return `${minutes}:${String(remaining).padStart(2, "0")}`;
-}
-
-// Load audio duration
-seekAudio.addEventListener("loadedmetadata", () => {
-    if (!Number.isFinite(seekAudio.duration)) return;
-
-    progressBar.max = seekAudio.duration;
-    progressBar.disabled = false;
-    durationLabel.textContent = formatTime(seekAudio.duration);
+bind('view', v => {
+    view = v;
+    select(false);
 });
 
-// Update playback progress
-seekAudio.addEventListener("timeupdate", () => {
-    progressBar.value = seekAudio.currentTime;
-    currentTimeLabel.textContent = formatTime(seekAudio.currentTime);
+bind('period', v => {
+    period = v;
+    select(true);
 });
 
-// Seek to the selected position
-progressBar.addEventListener("input", () => {
-    seekAudio.currentTime = Number(progressBar.value);
-    currentTimeLabel.textContent = formatTime(seekAudio.currentTime);
+bind('sensor', v => {
+    sensor = v;
+    select(false);
 });
 
-// Reset when switching audio
-seekAudio.addEventListener("emptied", () => {
-    progressBar.value = 0;
-    progressBar.max = 0;
-    progressBar.disabled = true;
-    currentTimeLabel.textContent = "0:00";
-    durationLabel.textContent = "0:00";
-});
+$('#play').onclick = play;
 
-const plantDescriptions = {
-    light: {
-        1: "The plant was in a very dark environment.",
-        2: "The plant was receiving moderate light.",
-        3: "The plant was receiving bright light."
-    },
+$('#volume').oninput = volume;
 
-    moisture: {
-        1: "The soil around the plant was very dry.",
-        2: "The soil around the plant was moderately moist.",
-        3: "The soil around the plant was very moist."
-    },
-
-    gas: {
-        1: "The gas sensor recorded a low reading.",
-        2: "The gas sensor recorded a moderate reading.",
-        3: "The gas sensor recorded a high reading."
-    }
+$('#seek').oninput = e => {
+    seek(Number(e.target.value));
 };
 
-const periodStart = {
-    morning: 6,
-    afternoon: 12,
-    evening: 18
-};
+const plot = $('#plot');
 
-const plantDescription =
-    document.querySelector("#plant-description");
+function graphSeek(e) {
+    const r = plot.getBoundingClientRect();
 
-const recordedTime =
-    document.querySelector("#recorded-time");
-
-function updatePlantStatus() {
-
-    const segment = Math.min(
-        23,
-        Math.floor(audioPlayer.currentTime / 30)
+    seek(
+        Math.round(
+            Math.max(
+                0,
+                Math.min(1, (e.clientX - r.left) / r.width)
+            ) * 23
+        ) * 30
     );
-
-    const level =
-        demoData[selectedPeriod][selectedSensor][segment];
-
-    const description =
-        plantDescriptions[selectedSensor][level];
-
-    plantDescription.textContent = description;
-
-    const totalMinutes =
-        periodStart[selectedPeriod] * 60 + segment * 15;
-
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-
-    const time =
-        `${String(hours).padStart(2, "0")}:` +
-        `${String(minutes).padStart(2, "0")}`;
-
-    recordedTime.textContent =
-        `Recorded yesterday at ${time}`;
 }
 
-audioPlayer.addEventListener("playing", updatePlantStatus);
-audioPlayer.addEventListener("timeupdate", updatePlantStatus);
-audioPlayer.addEventListener("seeked", updatePlantStatus);
+plot.onpointerdown = e => {
+    dragging = true;
 
+    plot.setPointerCapture(e.pointerId);
 
-createSoundWave();
-updateSelection();
+    graphSeek(e);
+};
+
+plot.onpointermove = e => {
+    if (dragging) {
+        graphSeek(e);
+    }
+};
+
+plot.onpointerup = plot.onpointercancel = () => {
+    dragging = false;
+};
+
+setInterval(() => {
+    if (!playing || dragging || !tracks.length) {
+        return;
+    }
+
+    const a = tracks[0];
+
+    if (a.ended || a.currentTime >= duration) {
+        pause();
+        seek(duration);
+        return;
+    }
+
+    if (a.paused || a.readyState < 2) {
+        return;
+    }
+
+    position = a.currentTime;
+
+    tracks.slice(1).forEach(b => {
+        if (
+            b.readyState >= 2 &&
+            Math.abs(b.currentTime - position) > 0.15
+        ) {
+            b.currentTime = position;
+        }
+    });
+
+    render();
+
+}, 100);
+
+select(true);
