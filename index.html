@@ -1,7 +1,5 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,9 +18,19 @@
             <h1>Botanic Radio</h1>
         </section>
 
+        <nav class="tabs" aria-label="Listening mode">
+            <button data-view="overview" aria-pressed="true">
+                Overview
+            </button>
+
+            <button data-view="individual" aria-pressed="false">
+                Individual Channels
+            </button>
+        </nav>
+
         <div class="console">
             <section class="tuning">
-                <h2>01 / Choose a time</h2>
+                <h2>Choose a time</h2>
 
                 <div class="periods">
                     <button data-period="morning" aria-pressed="true">
@@ -41,94 +49,86 @@
                     </button>
                 </div>
 
-                <h2>02 / Tune into a channel</h2>
+                <div id="channels" hidden>
+                    <h2>Tune into a channel</h2>
 
-                <div class="channels">
-                    <button data-sensor="light" aria-pressed="true">
-                        <b>01</b>
-                        <span>
+                    <div class="channels">
+                        <button data-sensor="light" aria-pressed="true">
                             Photoresistor
-                            <small>Light &amp; shadow</small>
-                        </span>
-                        <i>↗</i>
-                    </button>
+                        </button>
 
-                    <button data-sensor="moisture" aria-pressed="false">
-                        <b>02</b>
-                        <span>
+                        <button data-sensor="moisture" aria-pressed="false">
                             Soil Moisture
-                            <small>Water around the roots</small>
-                        </span>
-                        <i>↗</i>
-                    </button>
+                        </button>
 
-                    <button data-sensor="gas" aria-pressed="false">
-                        <b>03</b>
-                        <span>
+                        <button data-sensor="gas" aria-pressed="false">
                             Gas
-                            <small>Gas sensor readings</small>
-                        </span>
-                        <i>↗</i>
-                    </button>
+                        </button>
+                    </div>
                 </div>
+
+                <p id="description">
+                    Listen to all three environmental channels together.
+                </p>
             </section>
 
             <section class="player">
                 <div class="eyebrow">
                     SELECTED BROADCAST
-                    <span id="mode">DEMO</span>
-                </div>
-
-                <div class="art">
-                    <div class="disc">
-                        <div class="label">
-                            BR
-                            <br>
-                            <small>BOTANIC RADIO</small>
-                        </div>
-                    </div>
+                    <span id="mode">OVERVIEW</span>
                 </div>
 
                 <div class="track">
-                    <h2 id="track">Photoresistor</h2>
-                    <p id="period">Yesterday / Morning</p>
+                    <h2 id="track">Environmental Recordings</h2>
+                    <p id="period"></p>
                 </div>
 
-                <div class="progress">
-                    <input
-                        id="progress"
-                        type="range"
-                        min="0"
-                        max="0"
-                        step="0.1"
-                        value="0"
-                        aria-label="Playback progress"
-                        disabled
+                <div id="graph">
+                    <img
+                        id="graphImage"
+                        alt="Sensor readings over time"
+                        draggable="false"
                     >
 
-                    <div class="progress-time">
-                        <span id="current-time">0:00</span>
-                        <span id="duration">0:00</span>
+                    <div id="plot">
+                        <div id="cursor"></div>
                     </div>
                 </div>
 
+                <p id="graphNote"></p>
+
+                <label class="timeline">
+                    Recording time
+
+                    <input
+                        id="seek"
+                        type="range"
+                        min="0"
+                        max="720"
+                        step="0.1"
+                        value="0"
+                    >
+                </label>
+
+                <div class="times">
+                    <span id="clock"></span>
+                    <span id="elapsed"></span>
+                </div>
+
+                <div id="plantStatus"></div>
+
                 <p id="status" role="status">
-                    Demo selection · Add audio files to listen.
+                    Press play to listen.
                 </p>
 
-                <div class="plant-status">
-                    <h3>Plant Status</h3>
-                    <p id="plant-description" aria-live="polite">
-                        Press play to discover the plant's condition.
-                    </p>
-                    <p id="recorded-time"></p>
-                </div>
-                
                 <div class="controls">
-                    <button id="play" aria-label="Play">▶</button>
+                    <button id="play" aria-label="Play">
+                        ▶
+                    </button>
 
                     <label>
                         Volume
+
                         <input
                             id="volume"
                             type="range"
@@ -139,18 +139,15 @@
                         >
                     </label>
                 </div>
-
-                <audio id="audio" loop preload="none"></audio>
             </section>
         </div>
 
         <footer>
             PUT ON YOUR HEADPHONES. TAKE A MOMENT TO LISTEN.
-            <span>ARCHIVE / 01</span>
         </footer>
     </main>
 
+    <script src="config.js"></script>
     <script src="script.js"></script>
 </body>
-
 </html>
