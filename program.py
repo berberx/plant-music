@@ -20,7 +20,7 @@ def process_moisture_value(moisture_level, timestamp):
         else:
             output += AudioSegment.from_mp3(moisture_mp3s[0])
     
-    start_hr = timestamp[0][11:12]
+    start_hr = timestamp[0][11:13]
     output_header = timestamp[0][0:10]
 
     if int(start_hr) < 12:
@@ -44,7 +44,7 @@ def process_light_value(light_value, timestamp):
         else:
             output += AudioSegment.from_mp3(light_mp3s[0])
     
-    start_hr = timestamp[0][11:12]
+    start_hr = timestamp[0][11:13]
     output_header = timestamp[0][0:10]
 
     if int(start_hr) < 12:
@@ -68,7 +68,7 @@ def process_gas_value(gas_value, timestamp):
         else:
             output += AudioSegment.from_mp3(gas_mp3s[0])
     
-    start_hr = int(timestamp[0][11:12])
+    start_hr = int(timestamp[0][11:13])
     output_header = timestamp[0][0:10]
 
     if start_hr < 12:

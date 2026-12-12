@@ -113,7 +113,7 @@ def main():
     time_x = [datetime.fromisoformat(ts) for ts in timestamp]
 
     # Create output header
-    start_hr = int(timestamp[0][11:12])
+    start_hr = int(timestamp[0][11:13])
     output_header = timestamp[0][0:10]
 
     if start_hr < 12:
