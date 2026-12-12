@@ -1,8 +1,3 @@
-# This python file process the csv files we collected and process it
-# Goals
-# 1. We need a CSV input
-# 2. Now we are collecting 
-
 import argparse
 import numpy as np
 import pandas as pd
@@ -73,12 +68,12 @@ def process_gas_value(gas_value, timestamp):
         else:
             output += AudioSegment.from_mp3(gas_mp3s[0])
     
-    start_hr = timestamp[0][11:12]
+    start_hr = int(timestamp[0][11:12])
     output_header = timestamp[0][0:10]
 
-    if int(start_hr) < 12:
+    if start_hr < 12:
         output_header += "_morning_"
-    elif int(start_hr) < 18:
+    elif start_hr < 18:
         output_header += "_afternoon_"
     else:
         output_header += "_evening_"
@@ -87,7 +82,7 @@ def process_gas_value(gas_value, timestamp):
 
 def main():
     # parser = argparse.ArgumentParser(description="Count overlapping DNA k-mers")
-    # parser.add_argument("--input", required=True, type=Path)
+    # parser.add_argument("--input", required=True, type=str)
     # args = parser.parse_args()
     csv_path = "data/morning_data.csv"
 
