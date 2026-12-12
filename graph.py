@@ -87,7 +87,7 @@ def graph_all(moisture, light, gas, time_x, output_header):
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     ax.set_title("Gas", color="#C4D3AC")
     ax.set_xlabel("Time", color="#C4D3AC")
-    ax.set_ylabel("Gas Value", color="#C4D3AC")
+    # ax.set_ylabel("Gas Value", color="#C4D3AC")
     ax.tick_params(axis="both", which="both", colors="#C4D3AC", labelcolor="#C4D3AC", length=0)
 
     for spine in ax.spines.values():
