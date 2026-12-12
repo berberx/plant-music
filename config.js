@@ -1,4 +1,44 @@
-// Plot boundaries as fractions of the full image, including margins.
-window.radioConfig = { bounds: {left:0.10,right:0.94,top:0.12,bottom:0.82}, graphs:{}, levels:{} };
-// Example override: radioConfig.graphs.overview_morning = {file:'graphs/overview_morning.png',left:0.12,right:0.95,top:0.10,bottom:0.80};
-// Example levels: radioConfig.levels.morning = {light:[1,2,3],moisture:[3,2,1],gas:[1,1,2]}; Supply 24 values per sensor.
+window.radioConfig = {
+    clipSeconds: 30,
+    plotBounds: {
+        left: 0.16022727,
+        right: 0.86477273,
+        top: 0.12,
+        bottom: 0.89
+    },
+    sensors: {
+        light: {
+            name: "Photoresistor",
+            column: "light_value",
+            thresholds: [85, 170],
+            descriptions: ["Very dark", "Moderate light", "Very bright"]
+        },
+        moisture: {
+            name: "Soil Moisture",
+            column: "moisture_level",
+            thresholds: [125, 190],
+            descriptions: [
+                "Very dry soil",
+                "Moderately moist soil",
+                "Very moist soil"
+            ]
+        },
+        gas: {
+            name: "Gas",
+            column: "gas_value",
+            thresholds: [85, 170],
+            descriptions: ["Sound level 1", "Sound level 2", "Sound level 3"]
+        }
+    },
+    periods: {
+        morning: {
+            name: "Morning",
+            recording: {
+                date: "2026-12-12",
+                csv: "data/morning_data.csv"
+            }
+        },
+        afternoon: { name: "Afternoon" },
+        evening: { name: "Evening" }
+    }
+};

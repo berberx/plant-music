@@ -1,0 +1,13 @@
+{
+    "name": "botanic-radio",
+    "private": true,
+    "scripts": {
+        "start": "http-server . -p 8000 -c-1",
+        "format": "prettier --write index.html about.html style.css script.js config.js README.md package.json .prettierrc.json",
+        "check": "prettier --check index.html about.html style.css script.js config.js README.md package.json .prettierrc.json && node --check script.js && node --check config.js"
+    },
+    "devDependencies": {
+        "http-server": "14.1.1",
+        "prettier": "3.4.2"
+    }
+}

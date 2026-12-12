@@ -1,153 +1,186 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Botanic Radio</title>
-    <link rel="stylesheet" href="style.css">
-</head>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            name="description"
+            content="Listen to a plant controlled soundscape from Smith College's Botanic Garden."
+        />
+        <title>Botanic Radio</title>
+        <link rel="stylesheet" href="style.css" />
+        <script src="config.js" defer></script>
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <main>
+            <header>
+                <span>SMITH COLLEGE / BOTANIC GARDEN</span>
+                <nav class="site-nav" aria-label="Main navigation">
+                    <a href="index.html" aria-current="page">Listen</a>
+                    <a href="about.html">About</a>
+                </nav>
+            </header>
 
-<body>
-    <main>
-        <header>
-            <span>SMITH COLLEGE / BOTANIC GARDEN</span>
-            <span>● YESTERDAY'S RECORDINGS</span>
-        </header>
-
-        <section class="hero">
-            <h1>Botanic Radio</h1>
-        </section>
-
-        <nav class="tabs" aria-label="Listening mode">
-            <button data-view="overview" aria-pressed="true">
-                Overview
-            </button>
-
-            <button data-view="individual" aria-pressed="false">
-                Individual Channels
-            </button>
-        </nav>
-
-        <div class="console">
-            <section class="tuning">
-                <h2>Choose a time</h2>
-
-                <div class="periods">
-                    <button data-period="morning" aria-pressed="true">
-                        Morning
-                        <small>06:00 – 12:00</small>
-                    </button>
-
-                    <button data-period="afternoon" aria-pressed="false">
-                        Afternoon
-                        <small>12:00 – 18:00</small>
-                    </button>
-
-                    <button data-period="evening" aria-pressed="false">
-                        Evening
-                        <small>18:00 – 00:00</small>
-                    </button>
-                </div>
-
-                <div id="channels" hidden>
-                    <h2>Tune into a channel</h2>
-
-                    <div class="channels">
-                        <button data-sensor="light" aria-pressed="true">
-                            Photoresistor
-                        </button>
-
-                        <button data-sensor="moisture" aria-pressed="false">
-                            Soil Moisture
-                        </button>
-
-                        <button data-sensor="gas" aria-pressed="false">
-                            Gas
-                        </button>
-                    </div>
-                </div>
-
-                <p id="description">
-                    Listen to all three environmental channels together.
-                </p>
+            <section class="hero" aria-labelledby="title">
+                <h1 id="title">Botanic Radio</h1>
+                <p>Plant Controlled Soundscape</p>
             </section>
 
-            <section class="player">
-                <div class="eyebrow">
-                    SELECTED BROADCAST
-                    <span id="mode">OVERVIEW</span>
-                </div>
+            <nav class="tabs" aria-label="Listening mode">
+                <button
+                    type="button"
+                    data-view="individual"
+                    aria-pressed="true"
+                >
+                    Individual Channels
+                </button>
+                <button type="button" data-view="overlay" aria-pressed="false">
+                    Layer Channels
+                </button>
+            </nav>
 
-                <div class="track">
-                    <h2 id="track">Environmental Recordings</h2>
-                    <p id="period"></p>
-                </div>
-
-                <div id="graph">
-                    <img
-                        id="graphImage"
-                        alt="Sensor readings over time"
-                        draggable="false"
-                    >
-
-                    <div id="plot">
-                        <div id="cursor"></div>
+            <div class="console">
+                <section class="tuning" aria-labelledby="tuningTitle">
+                    <h2 id="tuningTitle">Choose a time</h2>
+                    <div class="periods">
+                        <button
+                            type="button"
+                            data-period="morning"
+                            aria-pressed="true"
+                        >
+                            Morning
+                            <small id="morningRange">Loading recording…</small>
+                        </button>
+                        <button
+                            type="button"
+                            data-period="afternoon"
+                            aria-pressed="false"
+                            disabled
+                        >
+                            Afternoon
+                            <small id="afternoonRange">Not yet available</small>
+                        </button>
+                        <button
+                            type="button"
+                            data-period="evening"
+                            aria-pressed="false"
+                            disabled
+                        >
+                            Evening
+                            <small id="eveningRange">Not yet available</small>
+                        </button>
                     </div>
-                </div>
 
-                <p id="graphNote"></p>
+                    <h2 id="channelsTitle">Tune into a channel</h2>
+                    <div class="channels" aria-labelledby="channelsTitle">
+                        <button
+                            type="button"
+                            data-sensor="light"
+                            aria-pressed="true"
+                        >
+                            <span class="channel-number">01</span>
+                            <span
+                                >Photoresistor<small
+                                    >Light around the plant</small
+                                ></span
+                            >
+                        </button>
+                        <button
+                            type="button"
+                            data-sensor="moisture"
+                            aria-pressed="false"
+                        >
+                            <span class="channel-number">02</span>
+                            <span
+                                >Soil Moisture<small
+                                    >Water in the soil</small
+                                ></span
+                            >
+                        </button>
+                        <button
+                            type="button"
+                            data-sensor="gas"
+                            aria-pressed="false"
+                        >
+                            <span class="channel-number">03</span>
+                            <span>Gas<small>The surrounding air</small></span>
+                        </button>
+                    </div>
+                    <p id="description">
+                        Listen to one channel. Choose Layer Channels to combine
+                        sounds.
+                    </p>
+                    <p class="session-note" id="sessionNote"></p>
+                </section>
 
-                <label class="timeline">
-                    Recording time
+                <section class="player" aria-labelledby="track">
+                    <div class="eyebrow">
+                        SELECTED SOUNDSCAPE
+                        <span id="mode">INDIVIDUAL</span>
+                    </div>
+                    <div class="track">
+                        <h2 id="track">Plant Controlled Soundscape</h2>
+                        <p id="channelName">Photoresistor</p>
+                        <p id="period"></p>
+                    </div>
 
+                    <div id="graphs"></div>
+                    <p id="graphNote">Loading recorded data…</p>
+
+                    <label class="timeline" for="seek">Recording time</label>
                     <input
                         id="seek"
                         type="range"
                         min="0"
-                        max="720"
+                        max="0"
                         step="0.1"
                         value="0"
-                    >
-                </label>
+                        disabled
+                    />
+                    <div class="times">
+                        <span id="clock">—</span>
+                        <span id="elapsed">0:00 / 0:00</span>
+                    </div>
 
-                <div class="times">
-                    <span id="clock"></span>
-                    <span id="elapsed"></span>
-                </div>
+                    <div
+                        id="plantStatus"
+                        aria-label="Current sensor readings"
+                    ></div>
+                    <p id="status" role="status">Loading recording…</p>
 
-                <div id="plantStatus"></div>
-
-                <p id="status" role="status">
-                    Press play to listen.
-                </p>
-
-                <div class="controls">
-                    <button id="play" aria-label="Play">
-                        ▶
-                    </button>
-
-                    <label>
-                        Volume
-
-                        <input
-                            id="volume"
-                            type="range"
-                            min="0"
-                            max="1"
-                            step="0.01"
-                            value="0.7"
+                    <div class="controls">
+                        <button
+                            id="play"
+                            type="button"
+                            aria-label="Play"
+                            aria-pressed="false"
+                            disabled
                         >
-                    </label>
-                </div>
-            </section>
-        </div>
+                            <span class="play-icon" aria-hidden="true"></span>
+                        </button>
+                        <label for="volume">
+                            Volume
+                            <input
+                                id="volume"
+                                type="range"
+                                min="0"
+                                max="1"
+                                step="0.01"
+                                value="0.7"
+                            />
+                        </label>
+                    </div>
+                </section>
+            </div>
 
-        <footer>
-            PUT ON YOUR HEADPHONES. TAKE A MOMENT TO LISTEN.
-        </footer>
-    </main>
-
-    <script src="config.js"></script>
-    <script src="script.js"></script>
-</body>
+            <noscript>
+                <p>
+                    Enable JavaScript to play the soundscape and explore its
+                    sensor readings.
+                </p>
+            </noscript>
+            <footer>PUT ON YOUR HEADPHONES. TAKE A MOMENT TO LISTEN.</footer>
+        </main>
+    </body>
 </html>
