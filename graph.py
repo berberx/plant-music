@@ -24,7 +24,7 @@ def graph_moisture(values, time_x, output_header):
 
     ax.grid(axis="y", alpha=0.5, color="#C4D3AC")
 
-    fig.savefig(f"graphs/{output_header}moisture.png")
+    fig.savefig(f"graphs/{output_header}moisture.svg")
     # plt.show()
     # plt.close()
 
@@ -47,7 +47,7 @@ def graph_light(values, time_x, output_header):
 
     ax.grid(axis="y", alpha=0.5, color="#C4D3AC")
 
-    fig.savefig(f"graphs/{output_header}light.png")
+    fig.savefig(f"graphs/{output_header}light.svg")
     # plt.show()
     # plt.close()
 
@@ -70,7 +70,7 @@ def graph_gas(values, time_x, output_header):
 
     ax.grid(axis="y", alpha=0.5, color="#C4D3AC")
 
-    fig.savefig(f"graphs/{output_header}gas.png")
+    fig.savefig(f"graphs/{output_header}gas.svg")
     # plt.show()
     # plt.close()
 
@@ -95,7 +95,7 @@ def graph_all(moisture, light, gas, time_x, output_header):
 
     ax.grid(axis="y", alpha=0.5, color="#C4D3AC")
 
-    fig.savefig(f"graphs/{output_header}all.png")
+    fig.savefig(f"graphs/{output_header}all.svg")
     # plt.show()
     # plt.close()
 
