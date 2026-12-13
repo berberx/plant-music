@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-12T15:39:48.970216</dc:date>
+    <dc:date>2026-12-12T19:18:34.830031</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -249,7 +249,7 @@ z
      <g id="line2d_4">
       <path d="M 57.6 302.302648 
 L 414.72 302.302648 
-" clip-path="url(#p9a44d1d310)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcb7c171d4a)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_5"/>
      <g id="text_5">
@@ -292,7 +292,7 @@ z
      <g id="line2d_6">
       <path d="M 57.6 268.229408 
 L 414.72 268.229408 
-" clip-path="url(#p9a44d1d310)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcb7c171d4a)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_7"/>
      <g id="text_6">
@@ -340,7 +340,7 @@ z
      <g id="line2d_8">
       <path d="M 57.6 234.156169 
 L 414.72 234.156169 
-" clip-path="url(#p9a44d1d310)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcb7c171d4a)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_9"/>
      <g id="text_7">
@@ -368,7 +368,7 @@ z
      <g id="line2d_10">
       <path d="M 57.6 200.08293 
 L 414.72 200.08293 
-" clip-path="url(#p9a44d1d310)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcb7c171d4a)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_11"/>
      <g id="text_8">
@@ -425,7 +425,7 @@ z
      <g id="line2d_12">
       <path d="M 57.6 166.00969 
 L 414.72 166.00969 
-" clip-path="url(#p9a44d1d310)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcb7c171d4a)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_13"/>
      <g id="text_9">
@@ -473,7 +473,7 @@ z
      <g id="line2d_14">
       <path d="M 57.6 131.936451 
 L 414.72 131.936451 
-" clip-path="url(#p9a44d1d310)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcb7c171d4a)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_15"/>
      <g id="text_10">
@@ -489,7 +489,7 @@ L 414.72 131.936451
      <g id="line2d_16">
       <path d="M 57.6 97.863211 
 L 414.72 97.863211 
-" clip-path="url(#p9a44d1d310)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcb7c171d4a)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_17"/>
      <g id="text_11">
@@ -505,7 +505,7 @@ L 414.72 97.863211
      <g id="line2d_18">
       <path d="M 57.6 63.789972 
 L 414.72 63.789972 
-" clip-path="url(#p9a44d1d310)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcb7c171d4a)" style="fill: none; stroke: #c4d3ac; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_19"/>
      <g id="text_12">
@@ -708,7 +708,7 @@ L 317.323636 275.044056
 L 344.378182 295.488 
 L 371.432727 166.00969 
 L 398.487273 159.195042 
-" clip-path="url(#p9a44d1d310)" style="fill: none; stroke: #84c5df; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pcb7c171d4a)" style="fill: none; stroke: #84c5df; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="text_14">
     <!-- Soil Mositrue -->
@@ -764,7 +764,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p9a44d1d310">
+  <clipPath id="pcb7c171d4a">
    <rect x="57.6" y="41.472" width="357.12" height="266.112"/>
   </clipPath>
  </defs>
