@@ -75,7 +75,15 @@ function soundLevel(key, value) {
 function render() {
     const index = sampleIndex();
     const sample = samples[index];
-    const cursor = samples.length > 1 ? index / (samples.length - 1) : 0;
+    // Move between sample points; the final point holds for the last audio clip.
+    const cursor =
+        samples.length > 1 && duration
+            ? Math.min(
+                  1,
+                  ((position / duration) * samples.length) /
+                      (samples.length - 1)
+              )
+            : 0;
 
     elements.seek.max = duration;
     elements.seek.value = position;
@@ -251,7 +259,7 @@ function renderSelection() {
         view === "overlay" ? "Choose channels to layer" : "Tune into a channel";
     elements.description.textContent =
         view === "overlay"
-            ? "Select one or more channels to listen together. Each graph shows its own sensor readings."
+            ? "Choose which channels to hear. Compare all three sensor readings in one graph."
             : "Listen to one channel. Choose Layer Channels to combine sounds.";
 }
 
@@ -261,11 +269,12 @@ function graphSeek(event, plot) {
         0,
         Math.min(1, (event.clientX - bounds.left) / bounds.width)
     );
-    const index = Math.round(fraction * (samples.length - 1));
-    seek((index / samples.length) * duration);
+    seek((fraction * (samples.length - 1) * duration) / samples.length);
 }
 
 function createGraph(key, recording) {
+    const combined = key === "all";
+    const name = combined ? "All Sensor Readings" : config.sensors[key].name;
     const figure = document.createElement("figure");
     const caption = document.createElement("figcaption");
     const graph = document.createElement("div");
@@ -277,10 +286,23 @@ function createGraph(key, recording) {
 
     figure.className = "sensor-graph";
     figure.dataset.sensor = key;
-    caption.textContent = config.sensors[key].name;
+    caption.textContent = name;
+
+    if (combined) {
+        const legend = document.createElement("div");
+        legend.className = "graph-legend";
+        sensors.forEach((key) => {
+            const label = document.createElement("span");
+            label.textContent = config.sensors[key].name;
+            label.style.setProperty("--line-color", config.sensors[key].color);
+            legend.append(label);
+        });
+        caption.append(legend);
+    }
+
     graph.className = "graph";
     image.alt =
-        config.sensors[key].name +
+        name +
         " readings from " +
         timeLabel(samples[0].timestamp) +
         " to " +
@@ -296,7 +318,7 @@ function createGraph(key, recording) {
             const message = document.createElement("p");
             message.className = "graph-unavailable";
             message.textContent =
-                "Graph unavailable for this channel. Use the recording time slider to explore.";
+                "Graph unavailable. Use the recording time slider to explore.";
             graph.replaceChildren(message);
         }
     });
@@ -456,7 +478,7 @@ async function select(resetPosition) {
         elements.graphNote.textContent =
             "Drag a graph or the recording time slider to explore the same moment in the soundscape.";
         elements.graphs.replaceChildren(
-            ...activeSensors().map((key) => createGraph(key, recording))
+            createGraph(view === "overlay" ? "all" : sensor, recording)
         );
         loadTracks(recording, id);
         elements.status.textContent = "Press play to listen.";

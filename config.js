@@ -9,12 +9,14 @@ window.radioConfig = {
     sensors: {
         light: {
             name: "Photoresistor",
+            color: "#e8c478",
             column: "light_value",
             thresholds: [85, 170],
             descriptions: ["Very dark", "Moderate light", "Very bright"]
         },
         moisture: {
             name: "Soil Moisture",
+            color: "#84c5df",
             column: "moisture_level",
             thresholds: [125, 190],
             descriptions: [
@@ -25,6 +27,7 @@ window.radioConfig = {
         },
         gas: {
             name: "Gas",
+            color: "#b7d59a",
             column: "gas_value",
             thresholds: [85, 170],
             descriptions: ["Sound level 1", "Sound level 2", "Sound level 3"]

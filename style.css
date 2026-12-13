@@ -256,6 +256,26 @@ small {
     text-align: left;
 }
 
+.graph-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 8px;
+}
+
+.graph-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.graph-legend span::before {
+    width: 14px;
+    height: 2px;
+    background: var(--line-color);
+    content: "";
+}
+
 .graph {
     position: relative;
     overflow: hidden;

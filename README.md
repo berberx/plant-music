@@ -13,7 +13,7 @@ npm ci
 npm start
 ```
 
-The site opens with **Individual Channels**. **Layer Channels** lets listeners combine any selection of channels. Each selected channel keeps its own graph, and all audio, graph cursors, and the recording clock share one playback position. The About page explains the project and listening controls.
+The site opens with **Individual Channels**, showing the selected sensor's graph. **Layer Channels** lets listeners combine any selection of sounds while comparing all three sensor readings in one combined graph with a color legend. All audio, the graph cursor, and the recording clock share one playback position. The About page is empty pending the team's text.
 
 Morning currently uses the December 12, 2026 recording: 13 readings from **09:10:50 to 12:10:50**, spaced 15 minutes apart. Afternoon and evening remain unavailable until their recordings are configured. Dates and time ranges describe the actual data, rather than assuming yesterday's date.
 
@@ -28,9 +28,10 @@ The player uses these paths:
 | Sensor data      | `data/morning_data.csv` for the current morning recording |
 | Stitched audio   | `output/{date}_{period}_{sensor}_lv.mp3`                  |
 | Individual graph | `graphs/{date}_{period}_{sensor}.svg`                     |
+| Combined graph   | `graphs/{date}_{period}_all.svg`                          |
 | Graph fallback   | `graphs/{date}_{period}_{sensor}.png`                     |
 
-Here `sensor` is `light`, `moisture`, or `gas`. For example, the light recording is `output/2026-12-12_morning_light_lv.mp3`. Original audio, graphs, and Python scripts are preserved. The website displays individual graphs when layering channels, so it does not depend on the combined graph.
+Here `sensor` is `light`, `moisture`, or `gas`. For example, the light recording is `output/2026-12-12_morning_light_lv.mp3`. The combined graph uses Tanya's SVG, with the matching `_all.png` as a fallback. Original audio, graphs, and Python scripts are preserved.
 
 The CSV must contain `timestamp`, `moisture_level`, `light_value`, and `gas_value`. Readings appear in chronological order and correspond to consecutive audio clips.
 
@@ -46,7 +47,7 @@ These source clips live in the repository root and are used by `program.py` to p
 
 The website's thresholds match `program.py`: light and gas use boundaries 85 and 170; moisture uses 125 and 190. Values below the lower boundary select level 3, values below the upper boundary select level 2, and remaining values select level 1. Gas labels describe the sound level without inferring a gas concentration.
 
-Each sample selects one approximately 30-second clip. The player uses the loaded MP3 duration, rather than assuming an exact 30 seconds: the current 13-clip tracks are approximately **6:34**. The graph cursor snaps to the sample playing in that clip. Clicking a point starts its corresponding clip; the final point remains selected throughout the final clip.
+Each sample selects one approximately 30-second clip. The player uses the loaded MP3 duration, rather than assuming an exact 30 seconds: the current 13-clip tracks are approximately **6:34**. The graph cursor moves continuously between sample points during playback and when dragging either the graph or the recording time slider. The clock and sensor readings update when the next sample's clip starts. Clicking a point starts its corresponding clip; the final point remains selected throughout the final clip.
 
 The current graph bounds follow the first and last data points in Tanya's SVGs. If new graphs use different margins, update `plotBounds` in `config.js`.
 
