@@ -84,18 +84,23 @@ def main():
     # parser = argparse.ArgumentParser(description="Count overlapping DNA k-mers")
     # parser.add_argument("--input", required=True, type=str)
     # args = parser.parse_args()
-    csv_path = "data/morning_data.csv"
 
-    data = pd.read_csv(csv_path)
+    csv_ls = ["data/2026-12-12_evening.csv", "data/2026-12-13_morning.csv"]
 
-    timestamp = data["timestamp"].to_numpy()
-    moisture_level = data["moisture_level"].to_numpy()
-    light_value = data["light_value"].to_numpy()
-    gas_value = data["gas_value"].to_numpy()
+    for csv_path in csv_ls:
 
-    process_moisture_value(moisture_level, timestamp)
-    process_light_value(light_value, timestamp)
-    process_gas_value(gas_value, timestamp)
+        # csv_path = "data/2026-12-12_afternoon.csv"
+
+        data = pd.read_csv(csv_path)
+
+        timestamp = data["timestamp"].to_numpy()
+        moisture_level = data["moisture_level"].to_numpy()
+        light_value = data["light_value"].to_numpy()
+        gas_value = data["gas_value"].to_numpy()
+
+        process_moisture_value(moisture_level, timestamp)
+        process_light_value(light_value, timestamp)
+        process_gas_value(gas_value, timestamp)
 
 if __name__ == "__main__":
     main()

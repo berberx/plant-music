@@ -100,33 +100,35 @@ def graph_all(moisture, light, gas, time_x, output_header):
     # plt.close()
 
 def main():
-    csv_path = "data/morning_data.csv"
-    data = pd.read_csv(csv_path)
-    
+    csv_ls = ["data/2026-12-12_afternoon.csv", "data/2026-12-12_evening.csv", "data/2026-12-13_morning.csv"]
+    # csv_path = "data/morning_data.csv"
+    for csv_path in csv_ls:
+        data = pd.read_csv(csv_path)
+        
 
-    moisture_level = data["moisture_level"].to_numpy()
-    light_value = data["light_value"].to_numpy()
-    gas_value = data["gas_value"].to_numpy()
+        moisture_level = data["moisture_level"].to_numpy()
+        light_value = data["light_value"].to_numpy()
+        gas_value = data["gas_value"].to_numpy()
 
-    # Process timestamps
-    timestamp = data["timestamp"].to_numpy()
-    time_x = [datetime.fromisoformat(ts) for ts in timestamp]
+        # Process timestamps
+        timestamp = data["timestamp"].to_numpy()
+        time_x = [datetime.fromisoformat(ts) for ts in timestamp]
 
-    # Create output header
-    start_hr = int(timestamp[0][11:13])
-    output_header = timestamp[0][0:10]
+        # Create output header
+        start_hr = int(timestamp[0][11:13])
+        output_header = timestamp[0][0:10]
 
-    if start_hr < 12:
-        output_header += "_morning_"
-    elif start_hr < 18:
-        output_header += "_afternoon_"
-    else:
-        output_header += "_evening_"
+        if start_hr < 12:
+            output_header += "_morning_"
+        elif start_hr < 18:
+            output_header += "_afternoon_"
+        else:
+            output_header += "_evening_"
 
-    graph_moisture(moisture_level, time_x, output_header)
-    graph_light(light_value, time_x, output_header)
-    graph_gas(gas_value, time_x, output_header)
-    graph_all(moisture_level, light_value, gas_value, time_x, output_header)
+        graph_moisture(moisture_level, time_x, output_header)
+        graph_light(light_value, time_x, output_header)
+        graph_gas(gas_value, time_x, output_header)
+        graph_all(moisture_level, light_value, gas_value, time_x, output_header)
 
 if __name__ == "__main__":
     main()
