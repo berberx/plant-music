@@ -1,5 +1,4 @@
 window.radioConfig = {
-    clipSeconds: 30,
     plotBounds: {
         left: 0.16022727,
         right: 0.86477273,
@@ -41,7 +40,19 @@ window.radioConfig = {
                 csv: "data/morning_data.csv"
             }
         },
-        afternoon: { name: "Afternoon" },
-        evening: { name: "Evening" }
+        afternoon: {
+            name: "Afternoon",
+            recording: {
+                date: "2026-12-12",
+                csv: "data/2026-12-12_afternoon.csv"
+            }
+        },
+        evening: {
+            name: "Evening",
+            recording: {
+                date: "2026-12-12",
+                csv: "data/2026-12-12_evening.csv"
+            }
+        }
     }
 };
