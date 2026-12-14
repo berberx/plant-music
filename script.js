@@ -5,6 +5,10 @@ const sensors = Object.keys(config.sensors);
 const elements = Object.fromEntries(
     [
         "seek",
+        "singleTimeline",
+        "mixer",
+        "layerTemplate",
+        "volumeLabel",
         "clock",
         "elapsed",
         "plantStatus",
@@ -18,6 +22,8 @@ const elements = Object.fromEntries(
         "sessionNote",
         "channelsTitle",
         "graphs",
+        "sensorGuide",
+        "soundGuide",
         "graphNote"
     ].map((id) => [id, document.getElementById(id)])
 );
@@ -27,7 +33,7 @@ const audioCache = new Map();
 let view = "individual";
 let period = "morning";
 let sensor = "light";
-const layers = new Set(sensors);
+const mixer = new Map();
 let samples = [];
 let tracks = [];
 let position = 0;
@@ -44,9 +50,8 @@ let selectionFraction = 0;
 let pendingSeek = null;
 
 function activeSensors() {
-    return view === "overlay"
-        ? sensors.filter((key) => layers.has(key))
-        : [sensor];
+    // Muted tracks keep playing so they can rejoin at the same moment.
+    return view === "overlay" ? sensors : [sensor];
 }
 
 function formatDuration(seconds) {
@@ -134,11 +139,6 @@ function render() {
               )
             : 0;
 
-    elements.seek.max = duration;
-    if (Number(elements.seek.value) !== position) {
-        elements.seek.value = position;
-    }
-    elements.seek.disabled = !sample || !duration;
     elements.play.disabled = !sample || !duration || !tracks.length;
     elements.clock.textContent = sample ? timeLabel(sample.timestamp) : "—";
     elements.elapsed.textContent =
@@ -150,18 +150,30 @@ function render() {
         line.style.left = cursor * 100 + "%";
     });
 
-    elements.seek.setAttribute(
-        "aria-valuetext",
-        sample
-            ? timeLabel(sample.timestamp) +
-                  ", sample " +
-                  (index + 1) +
-                  " of " +
-                  samples.length +
-                  ", audio " +
-                  formatDuration(position)
-            : "No recording available"
-    );
+    const timeText = sample
+        ? timeLabel(sample.timestamp) +
+          ", sample " +
+          (index + 1) +
+          " of " +
+          samples.length +
+          ", audio " +
+          formatDuration(position)
+        : "No recording available";
+
+    function renderTimeline(slider) {
+        if (Number(slider.max) !== duration) {
+            slider.max = duration;
+        }
+        slider.value = position;
+        slider.disabled = !sample || !duration;
+        slider.setAttribute("aria-valuetext", timeText);
+    }
+
+    if (view === "overlay") {
+        mixer.forEach(({ timeline }) => renderTimeline(timeline));
+    } else {
+        renderTimeline(elements.seek);
+    }
 
     const selectedSensors = activeSensors().join(",");
 
@@ -233,9 +245,90 @@ function seek(seconds) {
 }
 
 function updateVolume() {
-    tracks.forEach((audio) => {
-        audio.volume = Number(elements.volume.value) / tracks.length;
+    const master = Number(elements.volume.value);
+    tracks.forEach((audio, index) => {
+        if (view === "individual") {
+            audio.muted = false;
+            audio.volume = master;
+            return;
+        }
+
+        // Keep a fixed mix gain so muting one layer never boosts the others.
+        const layer = mixer.get(sensors[index]);
+        audio.muted = layer.muted;
+        audio.volume =
+            (master * Number(layer.volume.value)) / 100 / sensors.length;
     });
+}
+
+function renderMix() {
+    const audible = [];
+    mixer.forEach(({ row, volume, mute, muted }, key) => {
+        const name = config.sensors[key].name;
+        const action = muted ? "Unmute" : "Mute";
+        if (!muted) {
+            audible.push(name);
+        }
+
+        row.classList.toggle("is-muted", muted);
+        row.querySelector(".level").textContent = volume.value + "%";
+        volume.setAttribute("aria-valuetext", volume.value + "%");
+        mute.querySelector("span").textContent = action;
+        mute.setAttribute("aria-label", action + " " + name);
+        const button = document.querySelector(
+            'button[data-sensor="' + key + '"]'
+        );
+        button.setAttribute("aria-pressed", String(!muted));
+    });
+    elements.channelName.textContent =
+        audible.join(" + ") || "All channels muted";
+    updateVolume();
+}
+
+function toggleMute(key) {
+    const layer = mixer.get(key);
+    layer.muted = !layer.muted;
+    if (!layer.muted && Number(layer.volume.value) === 0) {
+        layer.volume.value = layer.lastVolume;
+    }
+    renderMix();
+}
+
+function createLayer(key) {
+    const { name, color } = config.sensors[key];
+    const row =
+        elements.layerTemplate.content.firstElementChild.cloneNode(true);
+    const label = row.querySelector(".layer-name");
+    const volume = row.querySelector("input");
+    const mute = row.querySelector(".mute");
+    const timeline = elements.seek.cloneNode();
+    timeline.id = "seek-" + key;
+    timeline.setAttribute("aria-label", name + " recording time");
+    label.htmlFor = timeline.id;
+    label.textContent = name;
+    row.style.setProperty("--channel-color", color);
+    row.append(timeline);
+    elements.mixer.append(row);
+
+    const layer = {
+        row,
+        volume,
+        mute,
+        timeline,
+        muted: false,
+        lastVolume: volume.value
+    };
+    mixer.set(key, layer);
+    volume.setAttribute("aria-label", name + " volume");
+    volume.addEventListener("input", () => {
+        layer.muted = Number(volume.value) === 0;
+        if (!layer.muted) {
+            layer.lastVolume = volume.value;
+        }
+        renderMix();
+    });
+    mute.addEventListener("click", () => toggleMute(key));
+    bindTimeline(timeline);
 }
 
 function releaseTracks() {
@@ -282,6 +375,7 @@ function parseData(csv) {
                 const raw = values[headers.indexOf(config.sensors[key].column)];
                 const value = Number(raw);
 
+                // An 8-bit reading has 256 possible values, from 0 through 255.
                 if (
                     !raw ||
                     !Number.isFinite(value) ||
@@ -329,6 +423,26 @@ function loadData(recording) {
     return dataCache.get(recording.csv);
 }
 
+function renderReadingGuide() {
+    if (view === "overlay") {
+        elements.sensorGuide.textContent =
+            "Each sensor responds differently. Follow each line over time.";
+        elements.soundGuide.textContent =
+            "We use three sound levels per channel. The lowest range of readings plays a louder, more intense clip (level 3) than the highest range (level 1).";
+        return;
+    }
+
+    const guides = {
+        light: "On this type of photoresistor module, brighter light typically lowers the reading.",
+        moisture:
+            "Wetter soil typically gives a lower reading on a capacitive moisture sensor.",
+        gas: "The MQ-2 responds to several gases. Its raw readings alone cannot identify a gas or measure its concentration."
+    };
+    const [low, high] = config.sensors[sensor].thresholds;
+    elements.sensorGuide.textContent = guides[sensor];
+    elements.soundGuide.textContent = `For this track, readings below ${low} play a louder, more intense clip (level 3) than readings of ${high} or above (level 1). Values in between play level 2.`;
+}
+
 function renderSelection() {
     document.querySelectorAll("[data-view]").forEach((button) => {
         button.setAttribute(
@@ -337,23 +451,30 @@ function renderSelection() {
         );
     });
 
-    document.querySelectorAll("button[data-sensor]").forEach((button) => {
-        const key = button.dataset.sensor;
-        const selected = activeSensors().includes(key);
-        button.setAttribute("aria-pressed", String(selected));
-        button.disabled = view === "overlay" && selected && layers.size === 1;
-    });
+    const layered = view === "overlay";
+    renderReadingGuide();
+    elements.singleTimeline.hidden = layered;
+    elements.mixer.hidden = !layered;
+    elements.volumeLabel.textContent = layered ? "Master volume" : "Volume";
+    elements.mode.textContent = layered ? "LAYERED" : "INDIVIDUAL";
+    elements.channelsTitle.textContent = layered
+        ? "Choose channels to hear"
+        : "Tune into a channel";
+    elements.description.textContent = layered
+        ? "Tap a channel to mute or unmute it. Adjust each volume below the graph."
+        : "Listen to one channel. Choose Layer Channels to combine sounds.";
 
-    elements.mode.textContent = view === "overlay" ? "LAYERED" : "INDIVIDUAL";
-    elements.channelName.textContent = activeSensors()
-        .map((key) => config.sensors[key].name)
-        .join(" + ");
-    elements.channelsTitle.textContent =
-        view === "overlay" ? "Choose channels to layer" : "Tune into a channel";
-    elements.description.textContent =
-        view === "overlay"
-            ? "Choose which channels to hear. Compare all three sensor readings in one graph."
-            : "Listen to one channel. Choose Layer Channels to combine sounds.";
+    if (layered) {
+        renderMix();
+    } else {
+        elements.channelName.textContent = config.sensors[sensor].name;
+        document.querySelectorAll("button[data-sensor]").forEach((button) => {
+            button.setAttribute(
+                "aria-pressed",
+                String(button.dataset.sensor === sensor)
+            );
+        });
+    }
 }
 
 function graphSeek(event, plot) {
@@ -581,7 +702,9 @@ async function select(resetPosition) {
             date + " / " + config.periods[period].name + " · " + range;
         elements.sessionNote.textContent = recordingSummary(samples);
         elements.graphNote.textContent =
-            "Drag a graph or the recording time slider to explore the same moment in the soundscape.";
+            view === "overlay"
+                ? "Drag any timeline or the graph to move all three channels together."
+                : "Drag the graph or the recording time slider to explore the soundscape.";
         elements.graphs.replaceChildren(
             createGraph(view === "overlay" ? "all" : sensor, recording)
         );
@@ -685,36 +808,28 @@ document.querySelectorAll("button[data-sensor]").forEach((button) => {
         const key = button.dataset.sensor;
 
         if (view === "overlay") {
-            if (layers.has(key)) {
-                if (layers.size === 1) {
-                    return;
-                }
-                layers.delete(key);
-            } else {
-                layers.add(key);
-            }
+            toggleMute(key);
         } else if (sensor !== key) {
             sensor = key;
-        } else {
-            return;
+            select(false);
         }
-
-        select(false);
     });
 });
 
 elements.play.addEventListener("click", play);
 elements.volume.addEventListener("input", updateVolume);
-elements.seek.addEventListener("input", (event) =>
-    seek(Number(event.target.value))
-);
 window.addEventListener("pagehide", () => {
     drag = null;
     pause();
 });
 
+function bindTimeline(slider) {
+    slider.addEventListener("input", () => seek(Number(slider.value)));
+    bindScrubber(slider, sliderSeek);
+}
+
 function sliderSeek(event) {
-    const bounds = elements.seek.getBoundingClientRect();
+    const bounds = event.currentTarget.getBoundingClientRect();
     const thumbRadius = Math.min(bounds.height, bounds.width) / 2;
     const trackWidth = bounds.width - thumbRadius * 2;
 
@@ -786,7 +901,8 @@ function bindScrubber(control, preview) {
     });
 }
 
-bindScrubber(elements.seek, sliderSeek);
+bindTimeline(elements.seek);
+sensors.forEach(createLayer);
 window.addEventListener("blur", finishDrag);
 
 function updatePlayback() {

@@ -13,7 +13,7 @@ npm ci
 npm start
 ```
 
-The site opens with **Individual Channels**, showing the selected sensor's graph. **Layer Channels** lets listeners combine any selection of sounds while comparing all three sensor readings in one combined graph with a color legend. All audio, the graph cursor, and the recording clock share one playback position. The About page introduces the project, plant, and team, with the original project photos.
+The site opens with **Individual Channels**, showing the selected sensor's graph. **Layer Channels** lets listeners combine any selection of sounds while comparing all three sensor readings in one combined graph with a color legend. Drag any of the three timelines or the graph to seek all tracks together. Each track has a volume slider and a mute button. The channel buttons also toggle mute. Muted tracks stay synchronized, and changing one level leaves the others unchanged. Master volume scales the whole mix. Layer settings persist across periods in the current page and do not affect Individual Channels. The About page introduces the project, plant, and team, with the original project photos.
 
 The player uses only December 12, 2026 recordings. Morning has 13 readings from **09:10:50 to 12:10:50**; afternoon and evening each have 16 readings, from **13:10:03 to 16:55:03** and **18:10:03 to 21:55:03**, respectively. Time ranges, counts, and sampling descriptions come from the configured CSVs. December 13 recordings are not connected, and there is no date selector.
 
